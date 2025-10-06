@@ -1,7 +1,8 @@
 # Install required packages
-pip install streamlit
+
 pip install pandas
 pip install requests
 pip install plotly
 pip install xmltodict
 pip install python-dotenv
+
