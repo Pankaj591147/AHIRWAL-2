@@ -1,8 +1,5 @@
-# Install required packages
-
-pip install pandas
-pip install requests
-pip install plotly
-pip install xmltodict
-pip install python-dotenv
-
+streamlit==1.35.0
+pandas==2.1.4
+requests==2.31.0
+plotly==5.18.0
+xmltodict==0.13.0
