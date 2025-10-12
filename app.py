@@ -1,5 +1,5 @@
 # Ahirwal Trading - Professional B2B Self-Service Portal
-# Definitive Version with all error fixes.
+# Definitive Version with all error fixes and improved styling.
 
 import streamlit as st
 import pandas as pd
@@ -18,7 +18,14 @@ st.markdown("""
 <style>
     .stApp { padding-top: 1rem; }
     .st-emotion-cache-16txtl3 { padding: 1rem 2rem; }
-    h1, h2, h3 { color: #003366; } /* Ahirwal Blue */
+    h1, h2, h3 { color: #003366; } /* Ahirwal Blue - General header color */
+
+    /* Specific styling for the homepage banner headline */
+    .homepage-banner h1 {
+        color: #003366; /* Dark blue for the main headline */
+    }
+
+    /* Specific styling for the homepage highlight cards */
     .highlight-card {
         background-color: #FFFFFF;
         border: 1px solid #E0E0E0;
@@ -29,8 +36,15 @@ st.markdown("""
         height: 100%;
     }
     .highlight-card:hover {
-        box-shadow: 0 4px 15px 0 rgba(0,0,0,0.1);
+        box_shadow: 0 4px 15px 0 rgba(0,0,0,0.1);
     }
+    .highlight-card h3 {
+        color: #003366; /* Dark blue for highlight card titles */
+    }
+    .highlight-card p {
+        color: #333333; /* Darker grey for highlight card descriptions */
+    }
+
     .whatsapp-button {
         position: fixed;
         bottom: 25px;
@@ -117,7 +131,6 @@ def render_header(is_logged_in):
         else:
             menu_items.append("Login / Sign Up")
         
-        # Use a unique key for the radio button based on login state to prevent conflicts
         selected = st.radio("Navigation", menu_items, key=f"nav_{is_logged_in}", horizontal=True, label_visibility="collapsed")
         
         if selected == "Logout":
@@ -145,7 +158,8 @@ def render_sidebar():
 
 def render_home_page(content_df):
     content = content_df.set_index('key')['value'].to_dict()
-    st.markdown(f"<div style='background-color:#f0f2f5; padding: 4rem; text-align:center; border-radius:10px; border: 1px solid #ddd;'>"
+    # Added 'homepage-banner' class to target it specifically in CSS
+    st.markdown(f"<div class='homepage-banner' style='background-color:#f0f2f5; padding: 4rem; text-align:center; border-radius:10px; border: 1px solid #ddd;'>"
                 f"<h1>{content.get('headline', '')}</h1></div>", unsafe_allow_html=True)
     st.markdown("<br>", unsafe_allow_html=True)
     cols = st.columns(4)
@@ -176,7 +190,6 @@ def render_product_catalogue(products_df, is_logged_in):
             with col3:
                 if is_logged_in:
                     st.metric("Your Price", f"₹{row['rate'] * (1 - st.session_state.user_details['discount_percentage']):,.2f}")
-                    # FIX: Explicitly name the 'value' argument to avoid TypeError
                     qty = st.number_input("Qty", value=1, min_value=1, step=1, key=f"qty_{row['product_sku']}")
                     if st.button("Add to RFQ", key=f"add_{row['product_sku']}", use_container_width=True):
                         st.session_state.rfq_cart.append({'name': row['name'], 'sku': row['product_sku'], 'qty': qty})
