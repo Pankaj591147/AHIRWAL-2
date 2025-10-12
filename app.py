@@ -1,5 +1,5 @@
 # Ahirwal Trading - Professional B2B Self-Service Portal
-# Definitive Version with error fixes and complete pages.
+# Definitive Version with all error fixes.
 
 import streamlit as st
 import pandas as pd
@@ -108,7 +108,7 @@ def show_login_form(customers_df):
 def render_header(is_logged_in):
     cols = st.columns([1, 4])
     with cols[0]:
-        st.image("https://placehold.co/200x60/003366/FFFFFF?text=AHIRWAL", use_container_width=True) # FIX
+        st.image("https://placehold.co/200x60/003366/FFFFFF?text=AHIRWAL", use_container_width=True)
     with cols[1]:
         menu_items = ["Home", "Products", "Brands", "RFQ", "Franchise", "About Us", "Contact"]
         if is_logged_in:
@@ -166,9 +166,9 @@ def render_product_catalogue(products_df, is_logged_in):
             col1, col2, col3 = st.columns([1, 3, 1])
             with col1: 
                 if pd.notna(row['image_url']):
-                    st.image(row['image_url'], use_container_width=True) # FIX
+                    st.image(row['image_url'], use_container_width=True)
                 else:
-                    st.image("https://placehold.co/150x150/eee/ccc?text=No+Image", use_container_width=True) # FIX
+                    st.image("https://placehold.co/150x150/eee/ccc?text=No+Image", use_container_width=True)
             with col2:
                 st.subheader(row['name'])
                 st.caption(f"Brand: {row.get('brand','N/A')} | SKU: {row['product_sku']}")
@@ -176,7 +176,8 @@ def render_product_catalogue(products_df, is_logged_in):
             with col3:
                 if is_logged_in:
                     st.metric("Your Price", f"₹{row['rate'] * (1 - st.session_state.user_details['discount_percentage']):,.2f}")
-                    qty = st.number_input("Qty", min_value=1, step=1, key=f"qty_{row['product_sku']}")
+                    # FIX: Explicitly name the 'value' argument to avoid TypeError
+                    qty = st.number_input("Qty", value=1, min_value=1, step=1, key=f"qty_{row['product_sku']}")
                     if st.button("Add to RFQ", key=f"add_{row['product_sku']}", use_container_width=True):
                         st.session_state.rfq_cart.append({'name': row['name'], 'sku': row['product_sku'], 'qty': qty})
                         st.toast(f"Added {row['name']} to your RFQ list.")
@@ -232,7 +233,7 @@ def render_brands_page(brands_df):
         cols = st.columns(5)
         for j, (_, brand) in enumerate(row_brands.iterrows()):
             with cols[j]:
-                st.image(brand['logo_url'], use_container_width=True, caption=brand['brand_name']) # FIX
+                st.image(brand['logo_url'], use_container_width=True, caption=brand['brand_name'])
 
 def render_franchise_page(franchise_df):
     st.header("Become a Franchise Partner")
@@ -250,12 +251,11 @@ def render_franchise_page(franchise_df):
         if st.form_submit_button("Submit Application", use_container_width=True, type="primary"):
              st.success("Thank you for your interest! We will review your application and contact you shortly.")
 
-# --- NEW FULLY-WORKING PAGES ---
 def render_about_us_page():
     st.header("About Ahirwal Trading")
     st.image("https://placehold.co/1200x400/003366/FFFFFF?text=Our+Commitment+to+Excellence", use_container_width=True)
     st.write("""
-    Established with a vision to become the most reliable B2B partner for industrial supplies in India, Ahirwal Trading has grown into a leading distributor of high-quality industrial goods. Our journey began in Gurugram, Haryana, with a small team of dedicated professionals and a commitment to sourcing only the best products for our clients.
+    Established in 2005 with a vision to become the most reliable B2B partner for industrial supplies in India, Ahirwal Trading has grown into a leading distributor of high-quality industrial goods. Our journey began in Gurugram, Haryana, with a small team of dedicated professionals and a commitment to sourcing only the best products for our clients.
 
     Today, we are proud to be authorized dealers for over 50+ leading national and international brands, offering a comprehensive catalogue of over 10,000 SKUs across various categories including power tools, safety equipment, bearings, abrasives, and more.
     """)
@@ -288,7 +288,6 @@ def render_contact_page():
                 if not name or not email or not message:
                     st.warning("Please fill in all required fields.")
                 else:
-                    # In a real app, you would email this data or save it.
                     st.success("Thank you for your message! We will get back to you shortly.")
     
     with col2:
@@ -305,21 +304,15 @@ def render_contact_page():
         """)
 
     st.subheader("Find Us on the Map")
-    # Using a generic map of Gurugram for demonstration
-    st.components.v1.html("""
-    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d224345.8361284895!2d76.9248454215449!3d28.42288647051461!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390d19d582e38859%3A0x2cf5fe8e5c64b1e!2sGurugram%2C%20Haryana!5e0!3m2!1sen!2sin!4v1668283626932!5m2!1sen!2sin" 
-    width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-    """, height=460)
+    st.map(pd.DataFrame({'lat': [28.4984], 'lon': [77.0296]})) # Coordinates for Udyog Vihar, Gurugram
 
 # --- MAIN APP LOGIC ---
-# Floating WhatsApp button
 st.markdown('<a href="https://wa.me/919891286714" class="whatsapp-button" target="_blank">💬</a>', unsafe_allow_html=True)
 
 excel_file_path = Path(__file__).parent / "database.xlsx"
 all_data = load_data(excel_file_path)
 
 if all_data:
-    # Initialize session state variables
     if "current_page" not in st.session_state: st.session_state.current_page = "Home"
     if "user_logged_in" not in st.session_state: st.session_state.user_logged_in = False
     if 'rfq_cart' not in st.session_state: st.session_state.rfq_cart = []
@@ -336,7 +329,6 @@ if all_data:
         
         page = st.session_state.current_page
 
-        # --- Refactored and Centralized Page Routing ---
         if page == "Login / Sign Up":
             show_login_form(all_data['customers'])
         elif page == "Home":
@@ -357,6 +349,5 @@ if all_data:
             st.header(f"Welcome to your Dashboard, {st.session_state.user_details['customer_name']}")
             st.info("Order History, Quotation Requests, and Credit Ledger would be displayed here.")
         else:
-            # Fallback to home page if a page is invalid or requires login
             st.session_state.current_page = "Home"
             st.rerun()
